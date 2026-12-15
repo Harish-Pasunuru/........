@@ -98,7 +98,7 @@ export const siteConfig = {
    *   with original-photo fallbacks. See ASSET MANIFEST in the handoff. */
   familyAssets: {
     thathayyaOriginal: 'family/thathayya-original.png',
-    thathayyaComposite: 'family/thathayya-holding-chutki.webp',
+    thathayyaComposite: 'family/thathayya-holding-chutki.png',
   },
 
   /* --- Thathayya remembrance (scene 6) ---------------------------------

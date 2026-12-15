@@ -16,12 +16,12 @@ import { onOpenParentsMenu } from './lib/events';
 
 const DEFAULTS: Prefs = {
   scene: 0,
-  soundOn: false,
+  soundOn: true,
   calm: false,
   paused: false,
   langMode: 'both',
   slideshow: false,
-  musicOn: false,
+  musicOn: true,
   musicPaused: false,
   voiceOn: false,
 };

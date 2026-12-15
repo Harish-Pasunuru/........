@@ -44,7 +44,7 @@ class SoundEngine {
   private musicSources = new Set<AudioScheduledSourceNode>();
   enabled = false;
   volume = 0.22;
-  musicVolume = 0.08;
+  musicVolume = 0.22;
 
   /** Must be called from a user gesture. Safe to call repeatedly. */
   private ensure(): AudioContext | null {
@@ -60,7 +60,7 @@ class SoundEngine {
         this.master.connect(this.ctx.destination);
         this.musicGain = this.ctx.createGain();
         this.musicGain.gain.value = 0.0001;
-        this.musicGain.connect(this.master);
+        this.musicGain.connect(this.ctx.destination);
       }
       if (this.ctx.state === 'suspended') void this.ctx.resume();
       return this.ctx;
@@ -75,7 +75,7 @@ class SoundEngine {
   }
 
   setMusicVolume(v: number): void {
-    this.musicVolume = Math.max(0, Math.min(1, v));
+    this.musicVolume = Math.max(0, Math.min(0.32, v));
     if (!this.ctx || !this.musicGain) return;
     const now = this.ctx.currentTime;
     this.musicGain.gain.cancelScheduledValues(now);
@@ -112,10 +112,29 @@ class SoundEngine {
     const ctx = this.ensure();
     if (!ctx || !this.musicGain) return;
     this.musicEnabled = true;
-    const now = ctx.currentTime;
-    this.musicGain.gain.cancelScheduledValues(now);
-    this.musicGain.gain.setValueAtTime(Math.max(0.0001, this.musicGain.gain.value), now);
-    this.musicGain.gain.linearRampToValueAtTime(this.musicVolume, now + 1.2);
+    const begin = () => {
+      if (!this.musicEnabled || !this.ctx || !this.musicGain) return;
+      const now = this.ctx.currentTime;
+      this.musicGain.gain.cancelScheduledValues(now);
+      this.musicGain.gain.setValueAtTime(Math.max(0.0001, this.musicGain.gain.value), now);
+      this.musicGain.gain.linearRampToValueAtTime(this.musicVolume, now + 1.2);
+      const tick = () => {
+        if (!this.musicEnabled || !this.ctx || !this.musicGain) return;
+        const index = this.musicStep % melody.length;
+        const at = this.ctx.currentTime;
+        this.musicNote(this.ctx, at, melody[index], durations[index], 0.12, 'triangle');
+        if (index % 6 === 0) {
+          this.musicNote(this.ctx, at, bass[Math.floor(index / 6) % bass.length], 1.45, 0.07, 'sine');
+          this.musicBell(this.ctx, at + 0.08, melody[index] * 2);
+        }
+        if (index === 0 || index === 12) {
+          this.musicNote(this.ctx, at, melody[index] / 2, 1.7, 0.045, 'sine');
+        }
+        this.musicStep += 1;
+      };
+      tick();
+      this.musicTimer = window.setInterval(tick, 410);
+    };
     const melody = [
       392, 392, 440, 392, 523.25, 493.88,
       392, 392, 440, 392, 587.33, 523.25,
@@ -129,22 +148,8 @@ class SoundEngine {
       0.34, 0.34, 0.68, 0.68, 0.68, 1.36,
     ];
     const bass = [130.81, 130.81, 146.83, 146.83, 164.81, 164.81, 146.83, 146.83];
-    const tick = () => {
-      if (!this.musicEnabled || !this.ctx || !this.musicGain) return;
-      const index = this.musicStep % melody.length;
-      const at = this.ctx.currentTime;
-      this.musicNote(this.ctx, at, melody[index], durations[index], 0.12, 'triangle');
-      if (index % 6 === 0) {
-        this.musicNote(this.ctx, at, bass[Math.floor(index / 6) % bass.length], 1.45, 0.07, 'sine');
-        this.musicBell(this.ctx, at + 0.08, melody[index] * 2);
-      }
-      if (index === 0 || index === 12) {
-        this.musicNote(this.ctx, at, melody[index] / 2, 1.7, 0.045, 'sine');
-      }
-      this.musicStep += 1;
-    };
-    tick();
-    this.musicTimer = window.setInterval(tick, 410);
+    if (ctx.state === 'suspended') void ctx.resume().then(begin).catch(() => undefined);
+    else begin();
   }
 
   stopMusic(reset = false): void {

@@ -23,7 +23,7 @@ export function ParentMenu({ open, onClose }: ParentMenuProps) {
   const savedLetter = loadSession('letter', { en: '', te: '' });
   const [letterEn, setLetterEn] = useState(savedLetter.en || siteConfig.familyGreeting.en);
   const [volume, setVolume] = useState(siteConfig.limits.soundVolume);
-  const [musicVolume, setMusicVolume] = useState(0.1);
+  const [musicVolume, setMusicVolume] = useState(0.22);
 
   return (
     <Modal open={open} onClose={onClose} labelledBy="parent-menu-title">
@@ -123,9 +123,9 @@ export function ParentMenu({ open, onClose }: ParentMenuProps) {
             />
           </div>
           <div className="parent-row">
-            <span>{t('soundOn')}:</span>
+            <span>Interactive sounds:</span>
             <button type="button" className="btn3d btn3d--small" aria-pressed={app.soundOn} onClick={() => app.setSoundOn(!app.soundOn)}>
-              {app.soundOn ? t('soundOff') : t('soundOn')}
+              {app.soundOn ? 'On' : 'Off'}
             </button>
           </div>
           <div className="parent-row">
@@ -152,7 +152,7 @@ export function ParentMenu({ open, onClose }: ParentMenuProps) {
               id="music-volume"
               type="range"
               min={0}
-              max={0.22}
+              max={0.32}
               step={0.01}
               value={musicVolume}
               onChange={(e) => {
@@ -161,6 +161,12 @@ export function ParentMenu({ open, onClose }: ParentMenuProps) {
                 soundEngine.setMusicVolume(v);
               }}
             />
+          </div>
+          <div className="parent-row">
+            <span>Mute / stop all audio:</span>
+            <button type="button" className="btn3d btn3d--small" onClick={app.stopSounds}>
+              Stop all
+            </button>
           </div>
           <div className="parent-row">
             <span>Talking teddy (English):</span>

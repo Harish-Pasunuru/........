@@ -6,7 +6,7 @@ Expected files (drop them in this folder; keep these exact names):
   thathayya-original.png          — original portrait of Chutki's maternal
                                     grandfather (Thathayya), white shirt.
                                     PRESERVE UNCHANGED — never edited.
-  thathayya-holding-chutki.webp   — AI-created remembrance portrait of
+  thathayya-holding-chutki.png    — AI-created remembrance portrait of
                                     Thathayya holding Chutki, clearly labelled
                                     in the site as "AI-created remembrance portrait."
 

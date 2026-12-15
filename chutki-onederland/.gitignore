@@ -33,9 +33,22 @@ Thumbs.db
 # NEVER commit real family photos to a public repository.
 # Keep originals outside the repo or in a private, access-controlled repo.
 public/photos/*.jpg
+!public/photos/chutki-01.jpg
+!public/photos/chutki-02.jpg
+!public/photos/chutki-03.jpg
+!public/photos/chutki-04.jpg
+!public/photos/chutki-05.jpg
+!public/photos/chutki-06.jpg
+!public/photos/chutki-07.jpg
+!public/photos/chutki-08.jpg
+!public/photos/chutki-09.jpg
+!public/photos/chutki-10.jpg
+!public/photos/chutki-11.jpg
+!public/photos/chutki-12.jpg
 public/photos/*.jpeg
 public/photos/*.png
 public/photos/*.webp
 public/family/*
 !public/family/README.txt
+!public/family/thathayya-holding-chutki.png
 !public/photos/README.txt

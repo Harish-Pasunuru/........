@@ -56,27 +56,22 @@ for (const [w, h] of [
 await page.setViewportSize({ width: 390, height: 844 });
 check('Mobile touch highlight disabled', await page.evaluate(() => getComputedStyle(document.documentElement).webkitTapHighlightColor === 'rgba(0, 0, 0, 0)' || getComputedStyle(document.documentElement).webkitTapHighlightColor === 'transparent'));
 
-// sound toggle (off by default)
-const soundBtn = page.locator('.header-actions button').first();
-check('Sound off by default', (await soundBtn.getAttribute('aria-pressed')) === 'false');
-await soundBtn.click();
-check('Sound toggles on', (await soundBtn.getAttribute('aria-pressed')) === 'true');
-check('Stop control appears when sound is on', await page.getByRole('button', { name: /Stop all sounds/i }).isVisible());
-await page.getByRole('button', { name: /Stop all sounds/i }).click();
-check('Stop control stops audio immediately', (await soundBtn.getAttribute('aria-pressed')) === 'true');
-const musicBtn = page.getByRole('button', { name: /Music on/i });
-await musicBtn.click();
-check('Background music toggles independently', (await page.getByRole('button', { name: /Music off/i }).getAttribute('aria-pressed')) === 'true');
-await page.getByRole('button', { name: /Music off/i }).click();
-await soundBtn.click();
+// Music is enabled by default; the main header has no sound activation control.
+check('Main header has no sound activation button', (await page.locator('.header-actions button').count()) === 1);
+await page.getByRole('button', { name: /settings/i }).click();
+const musicControl = page.locator('.parent-row').filter({ hasText: /^Background music:/ }).getByRole('button');
+check('Background music is on by default', (await musicControl.getAttribute('aria-pressed')) === 'true');
+await page.getByRole('button', { name: 'Stop all', exact: true }).click();
+check('Parent stop mutes background music', (await musicControl.getAttribute('aria-pressed')) === 'false');
+await musicControl.click();
+await page.locator('.parent-row').filter({ hasText: /^Interactive sounds:/ }).getByRole('button').click();
+await page.getByRole('button', { name: /Close/i }).click();
 
 // --- Scene 2: Birthday Express ------------------------------------------
 await startBtn.click();
 await page.getByRole('heading', { name: /Birthday Express/i }).waitFor({ timeout: 5000 });
 check('Start navigates to Birthday Express', true);
-check('Start Adventure enables background music', (await page.getByRole('button', { name: /Music off/i }).getAttribute('aria-pressed')) === 'true');
-await page.getByRole('button', { name: /Music off/i }).click();
-await page.getByRole('button', { name: /Music on/i }).click();
+check('Start Adventure keeps background music on', await page.evaluate(() => JSON.parse(sessionStorage.getItem('chutki:onederland:prefs') ?? '{}').musicOn === true));
 
 // Character navigation: rapid taps must not skip more than one scene.
 const characterNav = page.locator('.character-nav-btn');
@@ -87,6 +82,7 @@ await characterNav.evaluate((el) => {
 });
 await page.getByRole('heading', { name: /Memory Garden/i }).waitFor({ timeout: 5000 });
 check('Character tap advances exactly one scene', (await page.locator('.scene-heading').first().textContent()).includes('Memory Garden'));
+check('Background music continues across scenes', await page.evaluate(() => JSON.parse(sessionStorage.getItem('chutki:onederland:prefs') ?? '{}').musicOn === true));
 
 // Return through the map for the existing detailed flow.
 await page.getByRole('button', { name: /^Map$/ }).click();
@@ -152,7 +148,7 @@ check('Pinni absent', (await page.getByText(/Pinni/i).count()) === 0);
 check('Remembrance petals appear', (await page.locator('.royal-memory__petals i').count()) === 7);
 for (const [w, h] of [[320, 568], [360, 640], [390, 844], [412, 915], [430, 932]]) {
   await page.setViewportSize({ width: w, height: h });
-  await page.waitForTimeout(1000);
+  await page.waitForTimeout(1500);
   const dimensions = await page.evaluate(() => {
     const frame = document.querySelector('.royal-memory__frame');
     const parent = document.querySelector('.royal-memory');

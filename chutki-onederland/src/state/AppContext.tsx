@@ -33,12 +33,12 @@ export interface Prefs {
 
 const DEFAULT_PREFS: Prefs = {
   scene: 0,
-  soundOn: false, // sound is OFF by default — explicit adult interaction enables it
+  soundOn: true,
   calm: false,
   paused: false,
   langMode: 'both',
   slideshow: false, // family slideshow is OFF by default
-  musicOn: false,
+  musicOn: true,
   musicPaused: false,
   voiceOn: false,
 };
@@ -96,11 +96,23 @@ export function AppProvider({ children, totalScenes }: { children: ReactNode; to
     soundEngine.volume = 0.22;
     voiceGuide.enabled = prefs.voiceOn && prefs.soundOn;
     if (prefs.calm || prefs.musicPaused) soundEngine.stopMusic();
-    if (!prefs.soundOn) {
-      soundEngine.stopMusic();
-      voiceGuide.stop();
-    }
+    if (!prefs.soundOn) voiceGuide.stop();
   }, [prefs.calm, prefs.musicPaused, prefs.soundOn, prefs.voiceOn]);
+
+  // Attempt autoplay immediately; browsers that block it resume on the first
+  // user interaction without creating a second music loop.
+  useEffect(() => {
+    if (prefs.musicOn && !prefs.musicPaused && !prefs.calm) soundEngine.startMusic();
+    const unlock = () => {
+      if (prefs.musicOn && !prefs.musicPaused && !prefs.calm) soundEngine.startMusic();
+    };
+    document.addEventListener('pointerdown', unlock, { once: true });
+    document.addEventListener('keydown', unlock, { once: true });
+    return () => {
+      document.removeEventListener('pointerdown', unlock);
+      document.removeEventListener('keydown', unlock);
+    };
+  }, [prefs.calm, prefs.musicOn, prefs.musicPaused]);
 
   // Pause ambient work when the tab is hidden (also flips a body class)
   useEffect(() => {
@@ -157,7 +169,9 @@ export function AppProvider({ children, totalScenes }: { children: ReactNode; to
       },
       stopSounds: () => {
         soundEngine.stopAll();
+        soundEngine.stopMusic(true);
         voiceGuide.stop();
+        patch({ soundOn: false, musicOn: false, musicPaused: false });
       },
       setCalm: (on: boolean) => {
         patch({ calm: on });
