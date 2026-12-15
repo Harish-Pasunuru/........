@@ -1,0 +1,253 @@
+================================================================================
+ CHUTKI'S MAGICAL ONEDERLAND — COMPLETE IMPLEMENTATION HANDOFF
+ FOR A VS CODE CODING AGENT
+ Plain-text handoff file — save as: CHUTKI_VSCODE_AGENT.txt
+================================================================================
+
+MISSION
+-------
+Build a production-ready, mobile-first, static first-birthday website for
+SHIVAKSHI (nickname "Chutki"), celebrating her FIRST BIRTHDAY on 15 DECEMBER
+2026. Parents: ROSHINI & MANISH. The experience title is "Chutki's Magical
+ONEderland". Goal: joyful, gentle family entertainment and a beautiful family
+keepsake — NOT a generic landing page.
+
+This handoff contains the COMPLETE source code of a verified, working project
+(React 18 + Vite 5 + TypeScript + Framer Motion + pure CSS 3D / SVG artwork).
+Every file below is complete and production-ready. There are no TODOs, no
+"same as above", and no pseudocode. The project was built and tested by the
+issuing agent (see QA RESULTS near the end of this file for the actual
+commands that were run and their real outputs, including one bug that was
+found and fixed).
+
+--------------------------------------------------------------------------------
+FOR THE VS CODE AGENT — MANDATORY WORKFLOW
+--------------------------------------------------------------------------------
+Follow these steps IN ORDER. Your job is to CREATE/EDIT the files in this
+handoff and VERIFY the result — not merely to describe changes.
+
+1. INSPECT THE CURRENT WORKSPACE FIRST.
+   - List existing files and folders before touching anything.
+   - PRESERVE every unrelated file. Do not delete, rename or overwrite
+     anything that is not part of this project.
+
+2. CHOOSE THE PROJECT ROOT.
+   - If the workspace is EMPTY (or contains only trivial files like a README):
+     scaffold this project at the workspace root (paths below are relative to
+     the project root = the folder where package.json will live).
+   - If the workspace already contains other work: create a subfolder named
+     "chutki-onederland" and scaffold everything inside it. Keep all paths
+     below relative to that project root.
+
+3. CREATE EVERY FILE listed in this handoff at its EXACT relative path with
+   its EXACT content (everything between the "=== BEGIN FILE:" and
+   "=== END FILE:" markers, exclusive of the marker lines themselves).
+   - If a target file already exists and belongs to an earlier attempt at
+     this project, first copy it to <name>.bak, then overwrite.
+   - If a target file exists and is clearly NOT part of this project,
+     STOP and report the conflict instead of overwriting it.
+
+4. CREATE THE ASSET FOLDERS (if missing): public/photos/ and public/family/.
+   - Copy in the two README.txt files from this handoff.
+   - ** CRITICAL — NEVER overwrite existing user photos. ** If the folder
+     already contains images (e.g. chutki-01.jpg), leave every one of them
+     untouched. This project renders graceful placeholders for any missing
+     file, so nothing needs to be generated or force-fitted.
+   - Do NOT generate, draw or synthesize any photo of a real person. The two
+     "imagined composite" artworks are PENDING family-supplied assets (see
+     ASSET MANIFEST); the site already handles their absence gracefully and
+     labels every composite slot honestly.
+
+5. AVOID DESTRUCTIVE COMMANDS.
+   - Never run rm -rf on user data, git reset --hard, git clean, or any
+     command that could discard the user's work. Do not run git at all unless
+     the user asks. Do not commit photos to any repository.
+
+6. INSTALL AND VERIFY (PowerShell / CMD / bash — same commands):
+       npm install
+       npm run typecheck
+       npm run build
+       npm run preview
+   - Fix any REAL errors that appear and re-run until clean. Do not weaken
+     type-safety or delete features to make errors disappear.
+   - If `npm install` cannot reach the registry in your environment, say so
+     explicitly in your final report and continue with static checks.
+
+7. OPTIONAL BROWSER QA (if your environment has Playwright):
+       npm install --no-save playwright
+       npx playwright install chromium
+       npm run preview        (in another terminal / background)
+       node qa/smoke.mjs
+   The script drives the whole site (all 11 scenes, both rope experiences,
+   cake decorations/undo/candle, gallery modal, replay, calm mode, keyboard
+   navigation, horizontal-overflow checks at 320/375/390/768/1024/1280/1440).
+   It prints PASS/FAIL per check. If browser automation is unavailable, run
+   the manual tests in the ACCEPTANCE CHECKLIST and say exactly which ones you
+   could not run.
+
+8. REPORT HONESTLY (final message to the user):
+   - commands run + their actual results,
+   - files created/changed,
+   - any remaining limitations and any behaviour you could NOT test.
+   - Never claim a test passed if you did not run it. Do not guarantee zero
+     defects without evidence.
+
+--------------------------------------------------------------------------------
+TECHNOLOGY & DESIGN CONVENTIONS (already implemented — keep them)
+--------------------------------------------------------------------------------
+* React 18.3.1 + Vite 5.4.11 + TypeScript 5.6.3 + framer-motion 11.15.0,
+  pinned exactly. No backend, no API keys, no paid services, no analytics,
+  no external fonts/CDNs/images at runtime — the site works fully offline.
+* 3D: genuine CSS 3D transforms (perspective, translateZ/rotateX hinged lids,
+  layered dimensional buttons) + original procedural SVG artwork (teddy,
+  train, castle, cake, rainbow, balloons, butterflies, flowers, rope...).
+  WebGL/Three.js is intentionally NOT used: this guarantees identical
+  rendering on every device, needs no WebGL fallback, saves battery on phones,
+  and keeps the bundle small. (If 3D is later desired, add @react-three/fiber
+  behind the same scene interfaces.)
+* All chimes are quiet ORIGINAL Web Audio syntheses (lib/sound.ts). Sound is
+  OFF by default and only starts after an explicit tap. No autoplay, no
+  copyrighted music, no microphone.
+* Theme: pastel pink / lavender / peach / mint / cream with gold accents; soft
+  rounded shapes; dimensional beveled buttons with press states; readable
+  high-contrast plum text (#4A2C4D). No glassmorphism overload, no dashboards.
+* Accessibility: semantic landmarks, h1 per scene (focused on navigation),
+  aria-live scene announcements, focus-trapped dialogs with ESC, visible
+  focus rings, 56px minimum touch targets (72px primary), keyboard-operable
+  ropes and buttons, prefers-reduced-motion + visible calm mode + pause,
+  animations paused when the tab is hidden.
+* Personalization lives ONLY in src/config/site.config.ts (names, dates,
+  captions, greetings EN+TE, tribute drafts, photo paths, keepsake settings,
+  limits). Telugu strings are drafts supplied by the family brief — confirm
+  spelling with the family before publishing.
+* Photos: 12 slots at public/photos/chutki-01.jpg … chutki-12.jpg. Family
+  portraits/composites at public/family/ (see READMEs). Missing files render
+  friendly placeholders automatically. Photos are never altered or filtered.
+* Child-safety/privacy: no uploads, no tracking, no guestbook, no sign-in,
+  no collection of child data, no external links in the play areas. The
+  parent menu is a convenience gate (hold the parent chip), NOT a security
+  lock — real privacy comes from access-controlled hosting (see checklist).
+* Language: English + Telugu, default "both" (greetings/captions show both),
+  with single-language modes from the header 🌐 button.
+
+--------------------------------------------------------------------------------
+PROJECT TREE (project root)
+--------------------------------------------------------------------------------
+chutki-onederland/                       (or workspace root if empty)
+├── package.json
+├── tsconfig.json
+├── vite.config.ts
+├── index.html
+├── .gitignore
+├── README.md
+├── public/
+│   ├── photos/
+│   │   └── README.txt                   (drop chutki-01.jpg … chutki-12.jpg here)
+│   └── family/
+│       └── README.txt                   (portrait/composite slots + policy)
+├── qa/
+│   └── smoke.mjs                        (optional Playwright smoke test)
+└── src/
+    ├── main.tsx
+    ├── App.tsx
+    ├── config/
+    │   └── site.config.ts               ★ THE single personalization file
+    ├── i18n/
+    │   ├── strings.ts
+    │   └── LanguageContext.tsx
+    ├── lib/
+    │   ├── session.ts
+    │   ├── sound.ts
+    │   └── events.ts
+    ├── state/
+    │   └── AppContext.tsx
+    ├── hooks/
+    │   ├── useFocusTrap.ts
+    │   └── useHoldGesture.ts
+    ├── art/
+    │   ├── Icons.tsx
+    │   ├── Teddy.tsx
+    │   └── Scenery.tsx
+    ├── components/
+    │   ├── ErrorBoundary.tsx
+    │   ├── LoadingScreen.tsx
+    │   ├── Modal.tsx
+    │   ├── PhotoSlot.tsx
+    │   ├── Particles.tsx
+    │   ├── BiText.tsx
+    │   ├── Header.tsx
+    │   ├── SceneNav.tsx
+    │   ├── TeddyMascot.tsx
+    │   ├── SceneShell.tsx
+    │   ├── ParentMenu.tsx
+    │   └── KeepsakePrint.tsx
+    ├── activities/
+    │   ├── RopePull.tsx
+    │   ├── MysteryGiftRope.tsx
+    │   ├── ColorMatch.tsx
+    │   └── PaintRainbow.tsx
+    ├── scenes/
+    │   ├── index.ts
+    │   ├── WelcomeScene.tsx
+    │   ├── BirthdayExpressScene.tsx
+    │   ├── MemoryGardenScene.tsx
+    │   ├── BalloonKingdomScene.tsx
+    │   ├── TeddyPlaygroundScene.tsx
+    │   ├── GoldenRopeScene.tsx
+    │   ├── PinniGardenScene.tsx
+    │   ├── RainbowMagicScene.tsx
+    │   ├── BirthdayCakeScene.tsx
+    │   ├── FamilyLoveScene.tsx
+    │   └── GrandFinaleScene.tsx
+    └── styles/
+        └── global.css
+
+THE ELEVEN SCENES (each with huge previous / home / map / next buttons,
+progress bar, direct station navigation on the Birthday Express journey map,
+and no automatic scene navigation):
+  1. Welcome Castle          — title, dimensional animated "1", floating stars,
+                               bilingual greeting, Start the Magic, parent skip.
+  2. Birthday Express        — winding roadmap journey map + animated miniature
+                               train + 11 large station buttons + station bell.
+  3. Memory Garden           — 12 dimensional photo frames, accessible modal
+                               viewer (object-fit: contain), swipe + captions,
+                               family slideshow (OFF by default).
+  4. Balloon Kingdom         — gentle floating balloons; tap = sparkle + heart/
+                               star/teddy/wish reveal; replenish + replay;
+                               no score/timer/failure. Plus bubble popping.
+  5. Teddy Playground        — waving teddy, fluttering butterflies, 3 stars
+                               that light the rainbow, colour match, flower
+                               patch, AND the playful Mystery Gift Rope
+                               (wobbling box → ribbon → lid → photo + confetti).
+  6. Secret Golden Rope      — the THATHAYYA REMEMBRANCE (distinct from the
+                               playful rope): drag/tap/keyboard → velvet golden
+                               curtain parts → lotus frame → commemorative
+                               artwork + warm light + falling petals + tribute.
+                               Skippable, calm, dignified, editable captions.
+  7. Pinni Garden            — butterfly button opens garden; heart frame
+                               reveals the imagined Pinni-holding-Chutki
+                               portrait; ribbon unfurls; replay + next.
+  8. Rainbow Magic           — big pastel rainbow, drifting clouds, touch-to-
+                               paint rainbow canvas (clear button).
+  9. Royal Birthday Cake     — pastel 3D teddy cake, glowing "1" candle,
+                               decorations (strawberry/cherry/heart/star) with
+                               undo + reset, tap candle → confetti + rising
+                               balloons + teddy celebration + greeting + replay.
+ 10. Family Love & Letter    — parents' names, both portrait slots (composite →
+                               original → placeholder fallback), keepsake
+                               letter clearly labelled as a family-approval
+                               draft (editable in config / parent menu).
+ 11. Grand Finale            — 12-photo mosaic, floating hearts, gentle
+                               confetti, greeting, Replay the Journey, and the
+                               parent-gated PRINT keepsake (browser print only).
+
+--------------------------------------------------------------------------------
+BEGINNING OF FILE CONTENTS
+--------------------------------------------------------------------------------
+Each file appears wrapped by two marker lines of the form
+"=== BEGIN FILE: <relative/path> ===" ... "=== END FILE: <relative/path> ==="
+(imagined here with angle brackets — the real markers name each real file).
+Create each file with exactly the content between its two markers,
+exclusive of the marker lines themselves. The order below is a sensible
+creation order but any order works.
+

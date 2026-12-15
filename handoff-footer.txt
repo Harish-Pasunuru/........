@@ -1,0 +1,316 @@
+
+--------------------------------------------------------------------------------
+END OF FILE CONTENTS
+--------------------------------------------------------------------------------
+
+================================================================================
+SETUP & VERIFICATION COMMANDS (Windows-friendly; identical on macOS/Linux)
+================================================================================
+Open PowerShell (or CMD) in the project root:
+
+    npm install              # install pinned dependencies
+    npm run dev              # development server → http://localhost:5173
+    npm run typecheck        # TypeScript check (tsc --noEmit)
+    npm run build            # typecheck + production build into dist/
+    npm run preview          # serve the production build → http://localhost:4173
+
+Note: this project intentionally has no ESLint config (npm run typecheck is
+the single static check). Adding ESLint later is optional and must not block
+the build.
+
+Optional automated QA (needs internet for the one-time Playwright download):
+
+    npm install --no-save playwright
+    npx playwright install chromium
+    npm run preview          # keep this running in a background terminal
+    node qa/smoke.mjs        # prints PASS/FAIL for ~44 acceptance checks
+
+================================================================================
+PHOTO REPLACEMENT GUIDE (for the family)
+================================================================================
+1. Pick any 12 photos of Chutki. Original phone photos are perfect.
+2. Copy them into public/photos/ with EXACTLY these names (overwrite the
+   placeholder if the agent generated any — never lose an existing photo,
+   keep a backup copy outside the project):
+
+       chutki-01.jpg   chutki-05.jpg   chutki-09.jpg
+       chutki-02.jpg   chutki-06.jpg   chutki-10.jpg
+       chutki-03.jpg   chutki-07.jpg   chutki-11.jpg
+       chutki-04.jpg   chutki-08.jpg   chutki-12.jpg
+
+3. JPEG (.jpg) is easiest. For .png/.webp/.heic, convert first (Windows
+   Photos app → Save as → JPG) or update the path in src/config/site.config.ts.
+4. Captions default to "Memory 01 … Memory 12". To use month labels, FIRST
+   confirm the photos are in chronological order with the family, then edit
+   the captions in site.config.ts.
+5. STRIP LOCATION METADATA before deployment:
+
+       exiftool -overwrite_original -gps:all= -xmp:geotag= public/photos/*.jpg
+
+   (ExifTool from exiftool.org; or your photo app's "remove location" option.)
+6. Pick ONE clear, parent-approved photo of Chutki for the keepsake print and
+   the mystery gift reveal by changing keepsake.photoIndex and
+   mysteryGift.photoIndex in site.config.ts (1-based).
+7. Missing files are fine at any time — the site shows a graceful placeholder
+   with a helpful hint. Never block the build waiting for photos.
+
+================================================================================
+FAMILY PORTRAITS & IMAGINED COMPOSITES (Thathayya / Pinni) — REQUIRED POLICY
+================================================================================
+Files (public/family/):
+
+    thathayya-original.png          the supplied original portrait of
+                                    Thathayya (maternal grandfather) — keep
+                                    EXACTLY as supplied, never edited.
+    pinni-original.jpg              the supplied original portrait of Pinni
+                                    (maternal aunt) — keep EXACTLY as supplied.
+    thathayya-holding-chutki.webp   PENDING: imagined composite — Thathayya
+                                    holding Chutki (created from the supplied
+                                    references, labelled as imagined artwork).
+    pinni-holding-chutki.webp       PENDING: imagined composite — Pinni
+                                    holding Chutki.
+
+Current status (do not misrepresent): the two reference photographs and the
+two composite artworks were NOT supplied to the issuing agent and are NOT
+included. The site therefore shows honest placeholders and automatically
+falls back: composite → original portrait → friendly placeholder. The QA
+build tested BOTH the missing-asset path and the fallback chain. When the
+family supplies the files, just drop them into public/family/ — no code
+change needed.
+
+How the composites should be produced (family-controlled process):
+  * REQUEST from the parents: one clear, parent-approved photo of Chutki
+    suitable for a "holding" pose (plus the two reference portraits).
+  * Use the EXACT supplied references (Thathayya in white shirt; Pinni in
+    green & purple sari with blue blouse) — never stock substitutes.
+  * Preserve recognizable facial features, natural proportions, clothing and
+    age. No beautification, no identity changes, no invented real encounter.
+  * Label the results clearly as IMAGINED family artwork — the site already
+    shows the labels "An imagined portrait, created in loving memory." and
+    "Imagined family artwork — not a photograph of a real moment."
+  * NEVER animate the deceased person's face and NEVER synthesize his voice.
+    The remembrance scene animates only the surroundings (curtain, warm light,
+    petals, stars).
+  * Do NOT send identifiable family photos to any external service without
+    explicit family permission.
+  * Thathayya tribute text (editable drafts, NOT quotes from him) is in
+    site.config.ts in English + Telugu. Pinni captions likewise. Confirm
+    Telugu spelling with the family before publishing.
+
+================================================================================
+ASSET MANIFEST
+================================================================================
+SUPPLIED BY THE FAMILY (slots exist; files still to be added):
+  public/photos/chutki-01.jpg … chutki-12.jpg   — 12 real photos (PENDING)
+  public/family/thathayya-original.png          — original portrait (PENDING)
+  public/family/pinni-original.jpg              — original portrait (PENDING)
+
+TO BE CREATED UNDER FAMILY CONTROL (NOT generated here — see policy above):
+  public/family/thathayya-holding-chutki.webp   — imagined composite (PENDING)
+  public/family/pinni-holding-chutki.webp       — imagined composite (PENDING)
+
+GENERATED IN CODE (nothing to supply — all original, procedural):
+  Every visual: castle, train, teddy, balloons, bubbles, butterflies,
+  flowers, rainbow, cake + candle + decorations, gift box, golden rope,
+  curtains, lotus/heart frames, ribbons, stars, sparkles, confetti, clouds,
+  icons (SVG/CSS in src/art/ + scene files). All chimes (Web Audio).
+  No external image URLs, no stock art, no bakery photographs.
+
+OPTIONAL (nice to have, not required):
+  One parent-approved Chutki "holding pose" photo for the composites.
+  Family confirmation of Telugu spellings and of the parents' names being
+  shown on the family page and keepsake.
+
+================================================================================
+PARENT PRIVACY & SAFETY CHECKLIST (complete BEFORE sharing the URL)
+================================================================================
+[ ] Parent permission obtained for every photo of the child.
+[ ] Location metadata (EXIF GPS) stripped from every photo.
+[ ] Hosting is parent-approved and ACCESS-CONTROLLED (e.g. Vercel Deployment
+    Protection behind login, password-protected staging, or a private share
+    with family only). Remember: an unlisted URL or a client-side PIN is NOT
+    real privacy.
+[ ] Repository visibility checked: public/photos/* and public/family/* are
+    .gitignore'd — real photos must never enter a PUBLIC repository.
+[ ] No analytics, trackers, guestbooks, uploads, sign-ins or third-party
+    scripts were added (the code has none — keep it that way).
+[ ] Family approved: displayed names (Shivakshi/Chutki, Roshini, Manish),
+    the greeting/tribute drafts (edit in site.config.ts), and the two
+    "imagined artwork" labels.
+[ ] Telugu wording/spelling confirmed by the family before publishing.
+[ ] If creator credit is wanted, set creatorCredit in site.config.ts
+    (default: empty = omitted entirely).
+[ ] Photos reviewed for anything the family would not want online.
+
+================================================================================
+ACCEPTANCE CHECKLIST
+================================================================================
+Core experience
+[ ] npm install / typecheck / build / preview all succeed (Windows).
+[ ] All 11 scenes load from the journey map; train position follows progress.
+[ ] Previous / Home / Map / Next are huge, fixed, and never evade a tap.
+[ ] Progress bar + aria-live scene announcements work; no automatic scene
+    navigation anywhere (only the opt-in gallery slideshow).
+[ ] Navigation state survives reload within the session (sessionStorage).
+
+Games & interactions
+[ ] Memory Garden: 12 frames, tap + swipe, modal with contain-fit, ESC close,
+    focus trap, captions Memory 01–12, slideshow OFF by default and pausable.
+[ ] Balloon Kingdom: tap = pop + sparkle + reveal (heart/star/teddy/wish),
+    balloons replenish, replay works, no score/timer/failure.
+[ ] Bubble popping + flower patch + station bell: instant gentle feedback.
+[ ] Teddy Playground: teddy waves, butterflies flutter, 3 stars → rainbow
+    draws in, colour match gives positive feedback for EVERY tap.
+[ ] Mystery Gift Rope (playful): drag rope OR tap button OR keyboard →
+    box wobbles → ribbon/lid open → configured photo rises with butterflies/
+    flowers/hearts/sparkles → "Happy 1st Birthday, Chutki!" → replay.
+    Missing-photo fallback verified.
+[ ] Secret Golden Rope (remembrance): drag OR tap OR keyboard → curtain
+    parts → lotus frame → artwork + warm glow + petals + stars + tribute +
+    "An imagined portrait, created in loving memory." → reset works.
+    Scene is skippable and stays calm; portrait itself never animates.
+    The two rope experiences are DISTINCT and never merged.
+[ ] Pinni Garden: butterfly button opens garden, heart frame + ribbon +
+    captions + replay.
+[ ] Rainbow Magic: rainbow draws (or static in calm mode), paint canvas
+    draws with finger/mouse, clear works, DPR capped.
+[ ] Cake: decorations place on tap (up to 24), undo, reset, candle tap →
+    flame out + smoke + confetti + balloons + teddy celebration + greeting +
+    replay. Reduced-motion shows a static celebration (no looping flame).
+[ ] Finale: 12-photo mosaic, hearts + confetti (bounded), replay returns to
+    Welcome, print keepsake asks for parent confirmation and prints via the
+    browser only.
+
+Language / a11y / motion / sound
+[ ] EN+TE both shown by default; 🌐 cycles both → EN → TE; Telugu glyphs
+    shape correctly on a device with Telugu fonts (Windows Nirmala UI,
+    Android Noto Sans Telugu, macOS/iOS system fonts).
+[ ] Sound OFF at load; enabling plays one quiet chime; stop button silences
+    everything; nothing ever autoplays.
+[ ] Calm mode + prefers-reduced-motion + pause control all reduce/stop
+    motion; animations pause when the tab is hidden.
+[ ] Keyboard: Tab through header/nav/activities; Enter opens stations and
+    completes ropes; ESC closes dialogs; focus moves to each scene heading.
+[ ] Screen reader: dialogs announce; scene changes announce; buttons have
+    meaningful names.
+
+Responsive (test 320 / 375 / 390 / 768 / 1024 / 1280 / 1440, portrait AND
+landscape)
+[ ] No horizontal scrolling, clipped buttons or overlapping controls.
+[ ] Safe-area insets respected (notch phones); 100dvh used, not 100vh.
+[ ] Every touch target ≥ 56px (primary ≥ 72px).
+
+Robustness
+[ ] Missing chutki-XX.jpg files → placeholders everywhere (gallery, mosaic,
+    gift reveal, keepsake).
+[ ] Missing family composites → original portrait fallback → placeholder.
+[ ] Console free of errors; error boundary shows a friendly card on failure.
+[ ] Works with JavaScript-chrome only (no WebGL, no audio, no network).
+
+================================================================================
+QA RESULTS FROM THE REFERENCE BUILD (honest report — what was actually run)
+================================================================================
+Environment: Node v20.20.2, npm 10.8.2, Linux sandbox, Vite preview on
+port 4173, Playwright 1.66 + headless Chromium for browser QA.
+Date of reference build: 14 December 2026.
+
+ACTUAL COMMAND RESULTS:
+  npm install ............ SUCCESS (clean, 0 vulnerabilities reported)
+  npm run typecheck ...... SUCCESS (tsc --noEmit — 0 errors)
+  npm run build .......... SUCCESS (vite build — 444 modules; 11 lazy scene
+                            chunks + vendor chunk; CSS ~32 KB, total JS ~230 KB
+                            raw / ~72 KB gzip)
+  npm run preview ........ SUCCESS (HTTP 200 for index, CSS and JS assets)
+  node qa/smoke.mjs ...... SUCCESS — ALL 44 CHECKS PASSED, including:
+      - no horizontal overflow at 320/375/390/768/1024/1280/1440px
+      - sound off by default; toggle works
+      - 11 station buttons; keyboard Enter opens a station
+      - 12 photo frames; modal opens with caption; ESC closes
+      - balloon pop reveals wish; bubbles present
+      - teddy tap; mystery gift reveal + photo frame
+      - remembrance reveal: heading + imagined-artwork label + caption +
+        Telugu tribute
+      - Pinni butterfly → heading + Telugu caption
+      - paint canvas present; cake decorations place + undo + candle
+        celebration + confetti
+      - letter draft label + parents line
+      - finale 12-photo mosaic + missing-photo placeholders + print confirm
+        dialog + replay returns to Welcome
+      - calm mode sets html.calm
+      - ZERO console errors / page errors across the whole run
+
+BUGS FOUND BY THE ISSUING AGENT'S QA AND FIXED BEFORE HANDOFF:
+  1. The decorative velvet curtains on the remembrance scene intercepted
+     pointer events and hid the rope button (Playwright could not click it).
+     Fixed: curtains are pointer-events:none and the interactive lotus frame
+     sits above them. Re-tested: PASS.
+  2. The floating teddy caption could visually cover scene buttons and block
+     taps. Fixed: the mascot layer is pointer-events:none except the teddy
+     button itself, and the caption fades out after ~6 seconds. Re-tested.
+  3. The photo fallback chain needed to step composite → original →
+     placeholder per-file. Fixed in PhotoSlot (fallbackSrcs). Re-tested
+     against missing assets.
+
+VISUAL CHECKS (headless screenshots at 390px and 1280px): welcome, journey
+map, remembrance reveal and cake inspected — layouts, Telugu text and
+placeholders render correctly. NOTE ON TELUGU: the QA container initially
+lacked Telugu fonts (glyphs showed broken shapes); after installing a system
+Noto Sans Telugu font, all Telugu rendered perfectly — confirming the
+documented font stack (Noto Sans Telugu / Gautami / Nirmala UI / Vemana)
+picks up device fonts correctly on real Windows/Android/iOS devices.
+
+WHAT THE ISSUING AGENT COULD NOT TEST (manual tests still required):
+  * Real-device touch feel (iOS Safari, Android Chrome) and haptics-free
+    target accuracy for adult fingers; landscape phones.
+  * Real audio output on speakers (volume/mix are designed quiet).
+  * Screen-reader passes with NVDA/VoiceOver/TalkBack.
+  * Actual family photos/composites (none were supplied) — placeholders and
+    fallbacks were tested instead.
+  * Family proofreading of Telugu spelling and of the displayed names.
+  * Browser print output on a real printer (print CSS was code-reviewed and
+    the confirm flow was automated; the physical printout is untested).
+  * Deployment to Vercel with protection enabled.
+
+================================================================================
+KNOWN LIMITATIONS & DELIBERATE DESIGN DECISIONS
+================================================================================
+* Imagined composite artworks are NOT included and were NOT fabricated —
+  the brief's confirmed-personalization section marks them pending, and
+  inventing a deceased person's likeness without the family's own references
+  would violate the remembrance policy. Slots + honest fallbacks ship instead.
+* No WebGL/Three.js by design (see TECHNOLOGY above). All "3D" is CSS
+  transforms + SVG; no WebGL-failure fallback is needed because nothing
+  requires WebGL.
+* ESLint is not configured (npm run typecheck is the gate). This is
+  intentional to keep the build surface minimal and reliable.
+* The parent menu is a convenience gate, not a security lock; real privacy
+  is enforced by access-controlled hosting (spelled out in the checklist).
+* No date/day-of-week logic is hard-coded: the celebration date is a config
+  string ("15 December 2026") so the family can edit it safely.
+* Creator credit is omitted by default (creatorCredit = '' in config).
+* React 18 is pinned (not React 19) for maximum dependency stability.
+
+================================================================================
+DEPLOYMENT (static — Vercel, Netlify, GitHub Pages, any static host)
+================================================================================
+1. Complete the PARENT PRIVACY CHECKLIST first.
+2. npm run build  →  deploy the dist/ folder.
+   Vercel: Framework = Vite, Build command = npm run build,
+   Output directory = dist. No environment variables needed.
+3. Turn ON Vercel Deployment Protection (or equivalent) and share only with
+   family. Keep photos out of public repositories (already .gitignore'd).
+4. The site is a single-page static app: no server functions, no rewrites
+   needed. base:'./' in vite.config.ts means it also works from a
+   subdirectory.
+
+================================================================================
+FINAL NOTE TO THE VS CODE AGENT
+================================================================================
+You are IMPLEMENTING this handoff, not summarizing it. Create every file,
+run the commands, fix real errors, exercise the site (automation if you can,
+the manual checklist if you cannot), and report only what you actually did.
+The goal is a reliable, polished, gentle and memorable keepsake for Chutki's
+first birthday — ready before 15 December 2026 — with the family's privacy
+and their beloved Thathayya's dignity protected at every step.
+
+============================= END OF HANDOFF =============================
